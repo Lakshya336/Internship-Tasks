@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f4f4f4;
+    }
+    .calculator {
+      background: #222;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    }
+    #display {
+      width: 100%;
+      height: 50px;
+      font-size: 1.5em;
+      text-align: right;
+      margin-bottom: 15px;
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      background: #eee;
+      box-sizing: border-box;
+    }
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 70px);
+      gap: 10px;
+    }
+    button {
+      height: 60px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      background: #444;
+      color: #fff;
+      transition: background 0.2s;
+    }
+    button:hover { background: #666; }
+
+    .operator { background: #555; color: #ff9500; font-weight: bold; }
+    .operator:hover { background: #666; }
+
+    .equal {
+      grid-column: span 2;
+      background: #ff9500;
+    }
+    .equal:hover { background: #e08900; }
+
+    .clear { background: #c0392b; }
+    .clear:hover { background: #e74c3c; }
+
+    .backspace { background: #555; }
+    .backspace:hover { background: #777; }
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <input type="text" id="display" disabled>
+    <div class="buttons">
+      <!-- Row 1 -->
+      <button class="clear">C</button>
+      <button class="backspace">⌫</button>
+      <button class="operator">%</button>
+      <button class="operator">/</button>
+      <!-- Row 2 -->
+      <button>7</button><button>8</button><button>9</button>
+      <button class="operator">*</button>
+      <!-- Row 3 -->
+      <button>4</button><button>5</button><button>6</button>
+      <button class="operator">-</button>
+      <!-- Row 4 -->
+      <button>1</button><button>2</button><button>3</button>
+      <button class="operator">+</button>
+      <!-- Row 5 -->
+      <button>0</button>
+      <button>.</button>
+      <button class="equal">=</button>
+    </div>
+  </div>
+
+<script>
+  const display = document.getElementById("display");
+  const buttons = document.querySelectorAll("button");
+  let shouldReset = false;
+
+  function isOperator(char) {
+    return ["+", "-", "*", "/", "%"].includes(char);
+  }
+
+  function appendValue(value) {
+    let current = display.value;
+
+    if (shouldReset && !isOperator(value)) {
+      current = "";
+      shouldReset = false;
+    }
+
+    const lastChar = current.slice(-1);
+
+    // Prevent starting with operator (except minus for negatives)
+    if (current === "" && isOperator(value) && value !== "-") return;
+
+    // Prevent double operators
+    if (isOperator(lastChar) && isOperator(value)) {
+      display.value = current.slice(0, -1) + value;
+      return;
+    }
+
+    // Prevent multiple decimals in same number
+    if (value === ".") {
+      const parts = current.split(/[\+\-\*\/\%]/);
+      if (parts[parts.length - 1].includes(".")) return;
+    }
+
+    display.value = current + value;
+  }
+
+  function calculate() {
+    try {
+      if (display.value === "" || display.value === "Error") return;
+      // Replace % with /100* for percentage support
+      const expr = display.value.replace(/(\d+)%/g, '($1/100)');
+      const result = eval(expr);
+      if (!isFinite(result)) {
+        display.value = "Error";
+      } else {
+        // Trim long decimals
+        display.value = parseFloat(result.toFixed(10)).toString();
+        shouldReset = true;
+      }
+    } catch {
+      display.value = "Error";
+    }
+  }
+
+  function clearDisplay() {
+    display.value = "";
+    shouldReset = false;
+  }
+
+  function backspace() {
+    if (display.value === "Error") {
+      display.value = "";
+      return;
+    }
+    display.value = display.value.slice(0, -1);
+  }
+
+  // Button clicks
+  buttons.forEach(btn => {
+    btn.addEventListener("click", () => {
+      const value = btn.textContent;
+      if (value === "C") clearDisplay();
+      else if (value === "⌫") backspace();
+      else if (value === "=") calculate();
+      else appendValue(value);
+    });
+  });
+
+  // Keyboard support
+  document.addEventListener("keydown", (e) => {
+    const key = e.key;
+    if ("0123456789+-*/.%".includes(key)) appendValue(key);
+    else if (key === "Enter" || key === "=") calculate();
+    else if (key === "Backspace") backspace();
+    else if (key === "Escape" || key.toLowerCase() === "c") clearDisplay();
+  });
+</script>
+</body>
+</html>

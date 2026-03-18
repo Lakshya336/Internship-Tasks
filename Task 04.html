@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Smart To-Do App</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0f172a;
+  color: white;
+  min-height: 100vh;
+  padding: 20px;
+}
+.container {
+  max-width: 600px;
+  margin: 30px auto;
+  background: #1e293b;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+h1 {
+  text-align: center;
+  font-size: 1.8rem;
+  margin-bottom: 24px;
+  letter-spacing: 2px;
+  color: #00f5c4;
+}
+
+/* Input area */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+  background: #0f172a;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+}
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+input[type="text"] {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: white;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input[type="text"]:focus { border-color: #3b82f6; }
+input[type="datetime-local"] {
+  flex: 1;
+  padding: 10px 14px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: white;
+  font-size: 0.9rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+input[type="datetime-local"]:focus { border-color: #3b82f6; }
+
+/* Category select */
+select {
+  padding: 10px 14px;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #1e293b;
+  color: white;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+}
+
+.add-btn {
+  padding: 10px 20px;
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  white-space: nowrap;
+}
+.add-btn:hover { background: #2563eb; transform: scale(1.03); }
+
+/* Filter bar */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid #334155;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+/* Stats bar */
+.stats {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+.stat-pill span { color: #00f5c4; font-weight: bold; }
+
+/* Section titles */
+.section-title {
+  font-size: 0.75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #64748b;
+  margin: 20px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #1e293b;
+}
+
+/* Empty state */
+.empty {
+  text-align: center;
+  color: #475569;
+  font-size: 0.9rem;
+  padding: 20px 0;
+}
+
+/* Task card */
+.task {
+  background: #0f172a;
+  border: 1px solid #334155;
+  padding: 12px 14px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  transition: border-color 0.2s, opacity 0.2s;
+  animation: slideIn 0.2s ease;
+}
+.task:hover { border-color: #3b82f6; }
+.task.completed { opacity: 0.55; }
+.task.overdue { border-color: #ef4444 !important; }
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.task-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+input[type="checkbox"] {
+  width: 18px; height: 18px;
+  accent-color: #00f5c4;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.task-text {
+  flex: 1;
+  background: transparent;
+  color: white;
+  border: none;
+  font-size: 0.95rem;
+  outline: none;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.2s;
+  padding: 2px 4px;
+}
+.task-text:focus { border-color: #3b82f6; }
+.task.completed .task-text { text-decoration: line-through; color: #64748b; }
+
+.task-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-left: 28px;
+  flex-wrap: wrap;
+}
+.task-date {
+  font-size: 0.78rem;
+  color: #64748b;
+}
+.task-date.overdue { color: #ef4444; }
+.task-date.soon { color: #f59e0b; }
+
+.category-tag {
+  font-size: 0.72rem;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.cat-work    { background: rgba(59,130,246,0.2); color: #60a5fa; }
+.cat-personal{ background: rgba(168,85,247,0.2); color: #c084fc; }
+.cat-urgent  { background: rgba(239,68,68,0.2);  color: #f87171; }
+.cat-other   { background: rgba(100,116,139,0.2);color: #94a3b8; }
+
+.actions { display: flex; gap: 4px; }
+.icon-btn {
+  background: transparent;
+  border: none;
+  color: #64748b;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: background 0.2s, color 0.2s;
+}
+.icon-btn:hover { background: #1e293b; color: white; }
+.icon-btn.del:hover { color: #ef4444; }
+
+/* Clear completed */
+.clear-btn {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 20px;
+  background: transparent;
+  border: 1px solid #334155;
+  color: #64748b;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.clear-btn:hover { border-color: #ef4444; color: #ef4444; }
+
+/* Priority dot */
+.priority-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.p-high   { background: #ef4444; }
+.p-medium { background: #f59e0b; }
+.p-low    { background: #22c55e; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📝 My To-Do</h1>
+
+  <!-- Input -->
+  <div class="input-group">
+    <div class="input-row">
+      <input type="text" id="taskInput" placeholder="What needs to be done?" onkeydown="if(event.key==='Enter') addTask()">
+      <button class="add-btn" onclick="addTask()">+ Add</button>
+    </div>
+    <div class="input-row">
+      <input type="datetime-local" id="taskDate">
+      <select id="taskCategory">
+        <option value="other">📁 Other</option>
+        <option value="work">💼 Work</option>
+        <option value="personal">👤 Personal</option>
+        <option value="urgent">🔴 Urgent</option>
+      </select>
+      <select id="taskPriority">
+        <option value="medium">🟡 Medium</option>
+        <option value="high">🔴 High</option>
+        <option value="low">🟢 Low</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-pill">Total: <span id="statTotal">0</span></div>
+    <div class="stat-pill">Pending: <span id="statPending">0</span></div>
+    <div class="stat-pill">Done: <span id="statDone">0</span></div>
+    <div class="stat-pill">Overdue: <span id="statOverdue">0</span></div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="setFilter('all', this)">All</button>
+    <button class="filter-btn" onclick="setFilter('pending', this)">Pending</button>
+    <button class="filter-btn" onclick="setFilter('completed', this)">Completed</button>
+    <button class="filter-btn" onclick="setFilter('overdue', this)">Overdue</button>
+    <button class="filter-btn" onclick="setFilter('work', this)">💼 Work</button>
+    <button class="filter-btn" onclick="setFilter('personal', this)">👤 Personal</button>
+    <button class="filter-btn" onclick="setFilter('urgent', this)">🔴 Urgent</button>
+  </div>
+
+  <!-- Lists -->
+  <div id="pendingSection">
+    <div class="section-title">Pending</div>
+    <div id="pendingList"></div>
+  </div>
+  <div id="completedSection">
+    <div class="section-title">Completed</div>
+    <div id="completedList"></div>
+  </div>
+
+  <button class="clear-btn" onclick="clearCompleted()">🗑 Clear Completed</button>
+</div>
+
+<script>
+  // Use in-memory storage since localStorage may not work in all preview environments
+  let tasks = [];
+  let currentFilter = 'all';
+
+  function addTask() {
+    const text = document.getElementById("taskInput").value.trim();
+    const date = document.getElementById("taskDate").value;
+    const category = document.getElementById("taskCategory").value;
+    const priority = document.getElementById("taskPriority").value;
+    if (!text) {
+      document.getElementById("taskInput").style.borderColor = "#ef4444";
+      setTimeout(() => document.getElementById("taskInput").style.borderColor = "#334155", 1500);
+      return;
+    }
+    tasks.push({ id: Date.now(), text, date, category, priority, completed: false });
+    save();
+    render();
+    document.getElementById("taskInput").value = "";
+    document.getElementById("taskDate").value = "";
+    document.getElementById("taskCategory").value = "other";
+    document.getElementById("taskPriority").value = "medium";
+    document.getElementById("taskInput").focus();
+  }
+
+  function isOverdue(task) {
+    if (!task.date || task.completed) return false;
+    return new Date(task.date) < new Date();
+  }
+
+  function isSoon(task) {
+    if (!task.date || task.completed) return false;
+    const diff = new Date(task.date) - new Date();
+    return diff > 0 && diff < 3600000 * 24; // within 24h
+  }
+
+  function setFilter(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function getFiltered() {
+    return tasks.filter(t => {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'pending') return !t.completed;
+      if (currentFilter === 'completed') return t.completed;
+      if (currentFilter === 'overdue') return isOverdue(t);
+      return t.category === currentFilter;
+    });
+  }
+
+  function render() {
+    const filtered = getFiltered();
+    const pending = filtered.filter(t => !t.completed).sort((a,b) => {
+      const pd = {high:0,medium:1,low:2};
+      if (pd[a.priority] !== pd[b.priority]) return pd[a.priority] - pd[b.priority];
+      return (a.date||"").localeCompare(b.date||"");
+    });
+    const completed = filtered.filter(t => t.completed);
+
+    renderList("pendingList", pending);
+    renderList("completedList", completed);
+
+    // stats
+    const now = new Date();
+    document.getElementById("statTotal").innerText = tasks.length;
+    document.getElementById("statPending").innerText = tasks.filter(t => !t.completed).length;
+    document.getElementById("statDone").innerText = tasks.filter(t => t.completed).length;
+    document.getElementById("statOverdue").innerText = tasks.filter(t => isOverdue(t)).length;
+
+    document.getElementById("pendingSection").style.display = pending.length || currentFilter==='all' ? '' : 'none';
+    document.getElementById("completedSection").style.display = completed.length ? '' : 'none';
+  }
+
+  function renderList(containerId, list) {
+    const el = document.getElementById(containerId);
+    if (!list.length) {
+      el.innerHTML = `<div class="empty">No tasks here ✨</div>`;
+      return;
+    }
+    el.innerHTML = "";
+    list.forEach(task => {
+      const overdue = isOverdue(task);
+      const soon = isSoon(task);
+      const div = document.createElement("div");
+      div.className = "task" + (task.completed ? " completed" : "") + (overdue ? " overdue" : "");
+      div.innerHTML = `
+        <div class="task-top">
+          <div class="priority-dot p-${task.priority}"></div>
+          <input type="checkbox" ${task.completed ? "checked" : ""} onchange="toggle(${task.id})">
+          <input class="task-text" type="text" value="${task.text.replace(/"/g,'&quot;')}"
+            onchange="editText(${task.id}, this.value)"
+            onblur="editText(${task.id}, this.value)">
+          <div class="actions">
+            <button class="icon-btn del" onclick="removeTask(${task.id})" title="Delete">🗑</button>
+          </div>
+        </div>
+        <div class="task-meta">
+          <span class="category-tag cat-${task.category}">${catLabel(task.category)}</span>
+          ${task.date ? `<span class="task-date ${overdue?'overdue':''} ${soon?'soon':''}">
+            ${overdue ? '⚠️ Overdue · ' : soon ? '⏰ Soon · ' : '📅 '}${formatDate(task.date)}
+          </span>` : ''}
+        </div>
+      `;
+      el.appendChild(div);
+    });
+  }
+
+  function catLabel(cat) {
+    return {work:'💼 Work', personal:'👤 Personal', urgent:'🔴 Urgent', other:'📁 Other'}[cat] || cat;
+  }
+
+  function toggle(id) {
+    tasks = tasks.map(t => t.id===id ? {...t, completed:!t.completed} : t);
+    save(); render();
+  }
+
+  function editText(id, val) {
+    if (!val.trim()) return;
+    tasks = tasks.map(t => t.id===id ? {...t, text:val.trim()} : t);
+    save();
+  }
+
+  function removeTask(id) {
+    tasks = tasks.filter(t => t.id!==id);
+    save(); render();
+  }
+
+  function clearCompleted() {
+    tasks = tasks.filter(t => !t.completed);
+    save(); render();
+  }
+
+  function save() {
+    try { localStorage.setItem("tasks", JSON.stringify(tasks)); } catch(e) {}
+  }
+
+  function formatDate(d) {
+    return new Date(d).toLocaleString([], {month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+
+  // Load from localStorage if available
+  try {
+    const saved = localStorage.getItem("tasks");
+    if (saved) tasks = JSON.parse(saved);
+  } catch(e) {}
+
+  render();
+</script>
+</body>
+</html>

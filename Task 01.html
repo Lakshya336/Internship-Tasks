@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NEXUS — AI Workflow Platform</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #06060f;
+      --text: #ffffff;
+      --muted: #9090b8;
+      --accent: #6d28d9;
+      --cyan: #22d3ee;
+      --amber: #fbbf24;
+      --card: rgba(255,255,255,0.05);
+      --border: rgba(255,255,255,0.1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ══════════════════════════════
+       NAV
+    ══════════════════════════════ */
+    #navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 64px;
+      background: transparent;
+      border-bottom: 3px solid transparent;
+      transition: background 0.4s, padding 0.4s, border-color 0.4s, box-shadow 0.4s;
+    }
+
+    /* SCROLLED STATE — very obvious change */
+    #navbar.scrolled {
+      background: #0b0b2e;
+      padding: 14px 64px;
+      border-bottom: 3px solid #22d3ee;
+      box-shadow: 0 4px 40px rgba(34,211,238,0.25), 0 2px 16px rgba(0,0,0,0.8);
+    }
+
+    .brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 1.8rem;
+      letter-spacing: 5px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .brand span { color: #22d3ee; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: rgba(255,255,255,0.6);
+      font-size: 0.95rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      padding-bottom: 5px;
+      transition: color 0.3s ease;
+    }
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: #22d3ee;
+      border-radius: 2px;
+      transition: width 0.3s ease;
+    }
+    .nav-links a:hover { color: #22d3ee; }
+    .nav-links a:hover::after { width: 100%; }
+
+    .nav-cta-btn {
+      background: #6d28d9 !important;
+      color: #fff !important;
+      padding: 12px 28px !important;
+      border-radius: 8px !important;
+      font-weight: 600 !important;
+      font-size: 0.95rem !important;
+      text-decoration: none !important;
+      letter-spacing: 0.5px !important;
+      transition: background 0.3s, transform 0.2s, box-shadow 0.3s !important;
+      border: none !important;
+    }
+    .nav-cta-btn::after { display: none !important; }
+    .nav-cta-btn:hover {
+      background: #7c3aed !important;
+      transform: translateY(-2px) !important;
+      box-shadow: 0 8px 28px rgba(109,40,217,0.5) !important;
+      color: #fff !important;
+    }
+
+    /* hamburger */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .hamburger span {
+      display: block; width: 26px; height: 2px;
+      background: #fff; border-radius: 2px;
+      transition: transform 0.3s, opacity 0.3s;
+    }
+    .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger.open span:nth-child(2) { opacity: 0; }
+    .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    /* ══════════════════════════════
+       HERO
+    ══════════════════════════════ */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      padding: 160px 40px 100px;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 30%, rgba(109,40,217,0.2) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 50% at 80% 70%, rgba(34,211,238,0.1) 0%, transparent 60%),
+        #06060f;
+    }
+    .hero-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+      background-size: 55px 55px;
+    }
+
+    .hero-inner { position: relative; z-index: 1; max-width: 900px; }
+
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(34,211,238,0.1);
+      border: 1px solid rgba(34,211,238,0.35);
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      color: #22d3ee;
+      letter-spacing: 1px;
+      margin-bottom: 36px;
+      animation: fadeUp 0.7s ease both;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #22d3ee;
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(3rem, 7vw, 5.8rem);
+      line-height: 1.05;
+      letter-spacing: -1px;
+      margin-bottom: 28px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+    .hero h1 .grad {
+      background: linear-gradient(90deg, #6d28d9, #22d3ee);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-sub {
+      font-size: 1.2rem;
+      color: var(--muted);
+      max-width: 600px;
+      margin: 0 auto 48px;
+      line-height: 1.75;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-btns {
+      display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+    .btn-solid {
+      background: #6d28d9;
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+      text-decoration: none;
+      transition: transform 0.2s, box-shadow 0.3s, background 0.3s;
+      display: inline-block;
+    }
+    .btn-solid:hover {
+      background: #7c3aed;
+      transform: translateY(-3px);
+      box-shadow: 0 16px 40px rgba(109,40,217,0.45);
+    }
+    .btn-outline {
+      border: 2px solid rgba(255,255,255,0.25);
+      color: #fff;
+      padding: 16px 40px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      text-decoration: none;
+      transition: border-color 0.3s, background 0.3s, transform 0.2s;
+      display: inline-block;
+    }
+    .btn-outline:hover {
+      border-color: #22d3ee;
+      background: rgba(34,211,238,0.08);
+      transform: translateY(-3px);
+    }
+
+    .hero-stats {
+      display: flex; justify-content: center; gap: 60px; flex-wrap: wrap;
+      margin-top: 72px;
+      padding-top: 48px;
+      border-top: 1px solid var(--border);
+      animation: fadeUp 0.7s 0.5s ease both;
+    }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: #22d3ee;
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* ══════════════════════════════
+       LOGOS
+    ══════════════════════════════ */
+    .logos-wrap {
+      padding: 48px 64px;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: center;
+    }
+    .logos-label {
+      font-size: 0.78rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+    .logos-row {
+      display: flex; gap: 56px; justify-content: center; flex-wrap: wrap; align-items: center;
+    }
+    .logo-name {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      color: rgba(255,255,255,0.18);
+      letter-spacing: 3px;
+      transition: color 0.3s;
+      cursor: default;
+    }
+    .logo-name:hover { color: rgba(255,255,255,0.6); }
+
+    /* ══════════════════════════════
+       SECTIONS
+    ══════════════════════════════ */
+    .section { padding: 110px 64px; }
+    .section-center { text-align: center; }
+
+    .tag {
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #22d3ee;
+      margin-bottom: 14px;
+      display: block;
+    }
+    .sec-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 18px;
+    }
+    .sec-sub {
+      font-size: 1.1rem;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 560px;
+      margin: 0 auto 64px;
+    }
+
+    /* ══════════════════════════════
+       FEATURE CARDS
+    ══════════════════════════════ */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+    .fcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 36px 30px;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+    .fcard::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #6d28d9, #22d3ee);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.4s ease;
+    }
+    .fcard:hover {
+      transform: translateY(-8px);
+      border-color: rgba(34,211,238,0.3);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.5);
+    }
+    .fcard:hover::before { transform: scaleX(1); }
+
+    .fcard-icon {
+      width: 56px; height: 56px;
+      border-radius: 14px;
+      background: rgba(109,40,217,0.18);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem;
+      margin-bottom: 22px;
+    }
+    .fcard h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .fcard p {
+      font-size: 0.97rem;
+      color: var(--muted);
+      line-height: 1.75;
+    }
+
+    /* ══════════════════════════════
+       SHOWCASE
+    ══════════════════════════════ */
+    .showcase {
+      padding: 80px 64px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .showcase .sec-sub { text-align: left; margin: 0 0 32px; max-width: 100%; }
+    .checklist { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .checklist li {
+      display: flex; align-items: flex-start; gap: 14px;
+      font-size: 1rem; color: var(--muted); line-height: 1.6;
+    }
+    .check-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(34,211,238,0.15);
+      color: #22d3ee;
+      font-size: 0.75rem; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 2px;
+    }
+
+    .mockup {
+      background: #0d0d22;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 40px 80px rgba(0,0,0,0.6);
+    }
+    .mock-dots { display: flex; gap: 7px; margin-bottom: 22px; }
+    .mock-dot { width: 13px; height: 13px; border-radius: 50%; }
+    .mock-row {
+      background: rgba(255,255,255,0.04);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .mock-av { width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0; }
+    .mock-lines { flex: 1; }
+    .mock-line { height: 9px; border-radius: 5px; background: rgba(255,255,255,0.1); margin-bottom: 6px; }
+    .mock-pill { font-size: 0.72rem; padding: 4px 12px; border-radius: 20px; font-weight: 600; }
+    .pill-g { background: rgba(34,197,94,0.2); color: #4ade80; }
+    .pill-y { background: rgba(251,191,36,0.2); color: #fde68a; }
+    .pill-b { background: rgba(34,211,238,0.2); color: #67e8f9; }
+    .mock-progress {
+      margin-top: 16px;
+      background: rgba(109,40,217,0.12);
+      border: 1px solid rgba(109,40,217,0.3);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+    .mock-prog-label { font-size: 0.75rem; color: #22d3ee; letter-spacing: 1px; margin-bottom: 10px; text-transform: uppercase; }
+    .prog-bg { height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+    .prog-fill {
+      height: 100%; width: 72%;
+      background: linear-gradient(90deg, #6d28d9, #22d3ee);
+      border-radius: 4px;
+      animation: progAnim 2.2s ease-in-out infinite alternate;
+    }
+    @keyframes progAnim { from{width:55%} to{width:88%} }
+    .prog-text { font-size: 0.78rem; color: var(--muted); margin-top: 8px; }
+
+    /* ══════════════════════════════
+       PRICING
+    ══════════════════════════════ */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 24px;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .pcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 32px;
+      transition: transform 0.3s, box-shadow 0.3s;
+      position: relative;
+    }
+    .pcard.hot {
+      border-color: #6d28d9;
+      background: rgba(109,40,217,0.1);
+      transform: scale(1.04);
+    }
+    .pcard:hover { transform: translateY(-8px); box-shadow: 0 24px 60px rgba(0,0,0,0.5); }
+    .pcard.hot:hover { transform: scale(1.04) translateY(-8px); }
+    .hot-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      background: #6d28d9; color: #fff;
+      font-size: 0.72rem; font-weight: 700;
+      padding: 5px 18px; border-radius: 20px; letter-spacing: 1.5px; white-space: nowrap;
+    }
+    .pplan { font-size: 0.82rem; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+    .pprice { font-family: 'Syne', sans-serif; font-size: 3.2rem; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+    .pprice small { font-size: 1rem; color: var(--muted); }
+    .psub { font-size: 0.92rem; color: var(--muted); margin-bottom: 30px; }
+    .pfeatures { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 36px; }
+    .pfeatures li { font-size: 0.95rem; color: var(--muted); display: flex; align-items: center; gap: 10px; }
+    .pfeatures li::before { content: '✓'; color: #22d3ee; font-weight: 700; }
+    .pbtn {
+      display: block; text-align: center; padding: 14px;
+      border-radius: 10px; text-decoration: none;
+      font-weight: 600; font-size: 0.97rem;
+      transition: transform 0.2s, box-shadow 0.3s, background 0.3s, border-color 0.3s;
+    }
+    .pbtn-outline { border: 2px solid var(--border); color: #fff; }
+    .pbtn-outline:hover { border-color: #6d28d9; background: rgba(109,40,217,0.12); transform: translateY(-2px); }
+    .pbtn-fill { background: #6d28d9; color: #fff; border: 2px solid transparent; }
+    .pbtn-fill:hover { background: #7c3aed; transform: translateY(-2px); box-shadow: 0 10px 32px rgba(109,40,217,0.45); }
+
+    /* ══════════════════════════════
+       TESTIMONIALS
+    ══════════════════════════════ */
+    .tgrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 22px;
+    }
+    .tcard {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 32px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+    .tcard:hover { transform: translateY(-6px); border-color: rgba(109,40,217,0.4); }
+    .tstars { color: #fbbf24; font-size: 1.1rem; margin-bottom: 16px; letter-spacing: 2px; }
+    .ttext { font-size: 0.97rem; color: var(--muted); line-height: 1.75; margin-bottom: 24px; font-style: italic; }
+    .tauthor { display: flex; align-items: center; gap: 14px; }
+    .tav { width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem; flex-shrink: 0; color: #fff; }
+    .tname { font-weight: 600; font-size: 0.97rem; }
+    .trole { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+
+    /* ══════════════════════════════
+       CTA BAND
+    ══════════════════════════════ */
+    .cta-band {
+      margin: 0 64px 80px;
+      background: linear-gradient(135deg, rgba(109,40,217,0.22), rgba(34,211,238,0.1));
+      border: 1px solid rgba(109,40,217,0.4);
+      border-radius: 24px;
+      padding: 90px 60px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-band::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 60% 70% at 50% 50%, rgba(109,40,217,0.12), transparent 70%);
+      pointer-events: none;
+    }
+    .cta-band h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      margin-bottom: 18px;
+      position: relative;
+    }
+    .cta-band p { font-size: 1.1rem; color: var(--muted); max-width: 520px; margin: 0 auto 44px; line-height: 1.75; position: relative; }
+    .cta-btns { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; position: relative; }
+
+    /* ══════════════════════════════
+       FOOTER
+    ══════════════════════════════ */
+    footer { padding: 56px 64px 32px; border-top: 1px solid var(--border); }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 48px;
+      margin-bottom: 56px;
+    }
+    .footer-brand-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.75; margin-top: 14px; max-width: 280px; }
+    .fcol-title { font-family: 'Syne', sans-serif; font-size: 0.82rem; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 18px; color: #fff; }
+    .fcol ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+    .fcol a { color: var(--muted); text-decoration: none; font-size: 0.95rem; transition: color 0.25s; }
+    .fcol a:hover { color: #22d3ee; }
+    .footer-bottom {
+      border-top: 1px solid var(--border);
+      padding-top: 28px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    }
+    .footer-bottom p { font-size: 0.88rem; color: var(--muted); }
+
+    /* ══════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ══════════════════════════════
+       RESPONSIVE
+    ══════════════════════════════ */
+    @media (max-width: 900px) {
+      #navbar { padding: 20px 24px; }
+      #navbar.scrolled { padding: 13px 24px; }
+      .nav-links {
+        position: fixed; top: 0; right: 0;
+        width: 72vw; max-width: 290px; height: 100vh;
+        background: #0b0b2e;
+        flex-direction: column; justify-content: center;
+        padding: 60px 36px; gap: 28px;
+        border-left: 1px solid var(--border);
+        transform: translateX(110%);
+        transition: transform 0.4s cubic-bezier(.4,0,.2,1);
+      }
+      .nav-links.open { transform: translateX(0); }
+      .nav-links a { font-size: 1.1rem; }
+      .hamburger { display: flex; }
+      .section { padding: 72px 24px; }
+      .showcase { grid-template-columns: 1fr; gap: 48px; padding: 60px 24px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 36px; }
+      .cta-band { margin: 0 24px 60px; padding: 60px 28px; }
+      .hero-stats { gap: 32px; }
+      footer { padding: 44px 24px 28px; }
+      .logos-wrap { padding: 36px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#home" class="brand">NEX<span>US</span></a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#product">Product</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#contact" class="nav-cta-btn">Get Started →</a></li>
+  </ul>
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-inner">
+    <div class="hero-badge">✦ Version 3.0 is live — See what's new</div>
+    <h1>
+      Automate Your<br>
+      <span class="grad">Entire Workflow</span><br>
+      In Minutes.
+    </h1>
+    <p class="hero-sub">
+      NEXUS connects your tools, kills repetitive tasks, and gives your team superpowers — without writing a single line of code.
+    </p>
+    <div class="hero-btns">
+      <a href="#pricing" class="btn-solid">Start Free Trial</a>
+      <a href="#product" class="btn-outline">Watch Demo ▶</a>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">40K+</div>
+        <div class="stat-label">Teams Using Nexus</div>
+      </div>
+      <div>
+        <div class="stat-num">2.4M</div>
+        <div class="stat-label">Tasks Automated</div>
+      </div>
+      <div>
+        <div class="stat-num">99.9%</div>
+        <div class="stat-label">Uptime SLA</div>
+      </div>
+      <div>
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUSTED BY -->
+<div class="logos-wrap">
+  <p class="logos-label">Trusted by teams at</p>
+  <div class="logos-row">
+    <div class="logo-name">STRIPE</div>
+    <div class="logo-name">FIGMA</div>
+    <div class="logo-name">NOTION</div>
+    <div class="logo-name">VERCEL</div>
+    <div class="logo-name">LINEAR</div>
+    <div class="logo-name">SHOPIFY</div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section section-center" id="features">
+  <span class="tag">Core Features</span>
+  <div class="sec-title">Everything your team needs<br>to move faster</div>
+  <p class="sec-sub">From no-code automation to deep API integrations — NEXUS has it all in one place.</p>
+  <div class="grid-3">
+    <div class="fcard">
+      <div class="fcard-icon">⚡</div>
+      <h3>Instant Automations</h3>
+      <p>Build complex multi-step automations with a drag-and-drop editor. No code, no hassle, no limits at any scale.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">🔗</div>
+      <h3>500+ Integrations</h3>
+      <p>Connect Slack, Notion, GitHub, Salesforce and 500+ other tools in seconds with our pre-built connectors.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">🤖</div>
+      <h3>AI-Powered Insights</h3>
+      <p>NEXUS AI analyzes your workflows, spots bottlenecks, and suggests optimizations to save hours each week.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">🛡️</div>
+      <h3>Enterprise Security</h3>
+      <p>SOC 2 Type II certified. End-to-end encryption. SSO & SAML support. Your data always stays yours.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">📊</div>
+      <h3>Real-Time Analytics</h3>
+      <p>Track task completion rates, team velocity and automation ROI with beautiful live dashboards and reports.</p>
+    </div>
+    <div class="fcard">
+      <div class="fcard-icon">🌍</div>
+      <h3>Global Collaboration</h3>
+      <p>Work across timezones with async workflows, smart notifications, and granular role-based access control.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SHOWCASE -->
+<section class="showcase" id="product">
+  <div>
+    <span class="tag">The Product</span>
+    <div class="sec-title" style="text-align:left">Built for teams that can't afford to slow down</div>
+    <p class="sec-sub">Nexus gives you a unified command center for every project, every team, every workflow — all in one tab.</p>
+    <ul class="checklist">
+      <li><div class="check-icon">✓</div>Drag-and-drop builder with 50+ pre-built templates</li>
+      <li><div class="check-icon">✓</div>Smart triggers that respond to real-world events instantly</li>
+      <li><div class="check-icon">✓</div>Full version history and rollback for every automation</li>
+      <li><div class="check-icon">✓</div>Shared workspaces with granular permissions per role</li>
+      <li><div class="check-icon">✓</div>Mobile app for approvals and monitoring on the go</li>
+    </ul>
+  </div>
+  <div class="mockup">
+    <div class="mock-dots">
+      <div class="mock-dot" style="background:#ff5f57"></div>
+      <div class="mock-dot" style="background:#febc2e"></div>
+      <div class="mock-dot" style="background:#28c840"></div>
+    </div>
+    <div class="mock-row">
+      <div class="mock-av" style="background:linear-gradient(135deg,#6d28d9,#22d3ee)"></div>
+      <div class="mock-lines">
+        <div class="mock-line" style="width:68%"></div>
+        <div class="mock-line" style="width:38%"></div>
+      </div>
+      <span class="mock-pill pill-g">Done</span>
+    </div>
+    <div class="mock-row">
+      <div class="mock-av" style="background:linear-gradient(135deg,#fbbf24,#ef4444)"></div>
+      <div class="mock-lines">
+        <div class="mock-line" style="width:55%"></div>
+        <div class="mock-line" style="width:32%"></div>
+      </div>
+      <span class="mock-pill pill-y">In Progress</span>
+    </div>
+    <div class="mock-row">
+      <div class="mock-av" style="background:linear-gradient(135deg,#22d3ee,#22c55e)"></div>
+      <div class="mock-lines">
+        <div class="mock-line" style="width:75%"></div>
+        <div class="mock-line" style="width:42%"></div>
+      </div>
+      <span class="mock-pill pill-b">Review</span>
+    </div>
+    <div class="mock-progress">
+      <div class="mock-prog-label">⚡ Automation Running</div>
+      <div class="prog-bg"><div class="prog-fill"></div></div>
+      <div class="prog-text">Syncing 1,247 records… 72% complete</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="section section-center" id="pricing">
+  <span class="tag">Pricing</span>
+  <div class="sec-title">Simple, transparent pricing</div>
+  <p class="sec-sub">Start free. Scale as you grow. No hidden fees, ever.</p>
+  <div class="pricing-grid">
+    <div class="pcard">
+      <div class="pplan">Starter</div>
+      <div class="pprice">$0<small>/mo</small></div>
+      <div class="psub">Perfect for individuals</div>
+      <ul class="pfeatures">
+        <li>5 active automations</li>
+        <li>100 tasks / month</li>
+        <li>10 integrations</li>
+        <li>Community support</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-outline">Get Started Free</a>
+    </div>
+    <div class="pcard hot">
+      <div class="hot-badge">MOST POPULAR</div>
+      <div class="pplan">Pro</div>
+      <div class="pprice">$29<small>/mo</small></div>
+      <div class="psub">For growing teams</div>
+      <ul class="pfeatures">
+        <li>Unlimited automations</li>
+        <li>50,000 tasks / month</li>
+        <li>All 500+ integrations</li>
+        <li>AI workflow suggestions</li>
+        <li>Priority support</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-fill">Start Pro Trial</a>
+    </div>
+    <div class="pcard">
+      <div class="pplan">Enterprise</div>
+      <div class="pprice">Custom</div>
+      <div class="psub">For large organizations</div>
+      <ul class="pfeatures">
+        <li>Everything in Pro</li>
+        <li>Unlimited tasks</li>
+        <li>SSO & SAML</li>
+        <li>Dedicated CSM</li>
+        <li>SLA guarantee</li>
+      </ul>
+      <a href="#" class="pbtn pbtn-outline">Contact Sales</a>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="section section-center" id="reviews">
+  <span class="tag">Reviews</span>
+  <div class="sec-title">Loved by 40,000+ teams</div>
+  <p class="sec-sub">Don't take our word for it — here's what real users say about NEXUS.</p>
+  <div class="tgrid">
+    <div class="tcard">
+      <div class="tstars">★★★★★</div>
+      <p class="ttext">"NEXUS cut our onboarding time by 60%. We automated our entire new-hire workflow in one afternoon. Absolutely game-changing for our ops team."</p>
+      <div class="tauthor">
+        <div class="tav" style="background:linear-gradient(135deg,#6d28d9,#22d3ee)">SR</div>
+        <div><div class="tname">Sara Rajan</div><div class="trole">Head of Ops, Figma</div></div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="tstars">★★★★★</div>
+      <p class="ttext">"We replaced 4 different tools with NEXUS. The integrations are seamless and the AI suggestions actually save us hours every single week."</p>
+      <div class="tauthor">
+        <div class="tav" style="background:linear-gradient(135deg,#fbbf24,#ef4444)">MK</div>
+        <div><div class="tname">Marcus Kim</div><div class="trole">CTO, Vercel</div></div>
+      </div>
+    </div>
+    <div class="tcard">
+      <div class="tstars">★★★★★</div>
+      <p class="ttext">"The no-code builder is incredible. My non-technical teammates now build automations independently. The ROI was immediate from day one."</p>
+      <div class="tauthor">
+        <div class="tav" style="background:linear-gradient(135deg,#22d3ee,#22c55e)">AP</div>
+        <div><div class="tname">Anika Patel</div><div class="trole">Product Manager, Linear</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<div class="cta-band" id="contact">
+  <h2>Ready to move faster?</h2>
+  <p>Join 40,000+ teams already using NEXUS to automate their work and get back hours every week.</p>
+  <div class="cta-btns">
+    <a href="#" class="btn-solid">Start Free — No Credit Card</a>
+    <a href="#" class="btn-outline">Talk to Sales</a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="brand">NEX<span>US</span></div>
+      <p class="footer-brand-desc">The all-in-one workflow automation platform for modern teams. Built for speed, designed for humans.</p>
+    </div>
+    <div class="fcol">
+      <div class="fcol-title">Product</div>
+      <ul>
+        <li><a href="#">Features</a></li>
+        <li><a href="#">Integrations</a></li>
+        <li><a href="#">Pricing</a></li>
+        <li><a href="#">Changelog</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <div class="fcol-title">Company</div>
+      <ul>
+        <li><a href="#">About</a></li>
+        <li><a href="#">Blog</a></li>
+        <li><a href="#">Careers</a></li>
+        <li><a href="#">Press</a></li>
+      </ul>
+    </div>
+    <div class="fcol">
+      <div class="fcol-title">Support</div>
+      <ul>
+        <li><a href="#">Docs</a></li>
+        <li><a href="#">Status</a></li>
+        <li><a href="#">Community</a></li>
+        <li><a href="#">Contact</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2026 NEXUS Inc. All rights reserved.</p>
+    <p>Privacy · Terms · Cookies</p>
+  </div>
+</footer>
+
+<script>
+  const navbar    = document.getElementById('navbar');
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+
+  // NAV COLOR CHANGE ON SCROLL
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 50) {
+      navbar.classList.add('scrolled');
+    } else {
+      navbar.classList.remove('scrolled');
+    }
+  });
+
+  // HAMBURGER
+  function toggleMenu() {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  }
+  navLinks.querySelectorAll('a').forEach(a => {
+    a.addEventListener('click', () => {
+      hamburger.classList.remove('open');
+      navLinks.classList.remove('open');
+    });
+  });
+  document.addEventListener('click', e => {
+    if (!navbar.contains(e.target)) {
+      hamburger.classList.remove('open');
+      navLinks.classList.remove('open');
+    }
+  });
+</script>
+</body>
+</html>
